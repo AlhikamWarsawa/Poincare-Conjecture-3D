@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07151c">
+  <meta name="description" content="Laboratorium visual interaktif untuk memahami intuisi Poincaré Conjecture.">
+  <title>Poincaré Conjecture 3D — Lab Topologi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/three.min.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <main class="app" id="app">
+    <div class="scene-wrap" id="sceneWrap">
+      <canvas id="scene" aria-label="Visualisasi objek tiga dimensi"></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="scene-caption" id="sceneCaption" aria-live="polite">
+        <span class="eyebrow" id="stepLabel">01 / 05 · INTUISI TOPOLOGI</span>
+        <h2 id="presetTitle">Loop di Bola</h2>
+        <p id="presetMessage">Di bola, loop bisa menyusut menjadi titik.</p>
+      </div>
+      <div class="scene-hint" id="sceneHint"><span class="hint-dot"></span> SERET UNTUK MEMUTAR</div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><p class="kicker">LAB TOPOLOGI · KOMANDRO</p><h1>Poincaré Conjecture <span>3D</span></h1><p class="core-question">Bisakah setiap loop menyusut menjadi titik?</p></div>
+      </div>
+      <div class="top-actions">
+        <span class="truth-tag"><i></i> MODEL INTUISI · BUKAN BUKTI</span>
+        <button class="icon-button" id="scienceButton" title="Kenapa ini terpecahkan? (S)" aria-label="Buka penjelasan sains"><span class="info-icon">i</span><span class="science-label">Kenapa terpecahkan?</span></button>
+      </div>
+    </header>
+
+    <nav class="preset-nav glass" aria-label="Pilih demonstrasi">
+      <div class="nav-heading"><span>JALUR CERITA</span><span class="nav-rule"></span></div>
+      <button class="preset-button active" data-preset="0"><span class="preset-number">01</span><span class="preset-name">Loop di Bola</span><span class="preset-state"></span></button>
+      <button class="preset-button" data-preset="1"><span class="preset-number">02</span><span class="preset-name">Loop di Donat</span><span class="preset-state"></span></button>
+      <button class="preset-button" data-preset="2"><span class="preset-number">03</span><span class="preset-name">Ricci Flow</span><span class="preset-state"></span></button>
+      <button class="preset-button" data-preset="3"><span class="preset-number">04</span><span class="preset-name">Melihat S3</span><span class="preset-state"></span></button>
+      <button class="preset-button" data-preset="4"><span class="preset-number">05</span><span class="preset-name">Bedah Perelman</span><span class="preset-state"></span></button>
+      <div class="nav-foot"><span class="live-dot"></span> DEMO INTERAKTIF</div>
+    </nav>
+
+    <aside class="readout glass" id="readout">
+      <div class="readout-top"><span class="eyebrow">OBSERVASI</span><span class="fps"><b id="fpsValue">—</b> FPS</span></div>
+      <div class="readout-status"><span class="status-dot" id="statusDot"></span><div><b id="statusValue">BISA MENYUSUT</b><small id="statusDetail">Loop emas · kontraktil</small></div></div>
+      <div class="readout-divider"></div>
+      <div class="roughness-row"><span id="metricLabel">Kekasaran relatif</span><b id="metricValue">—</b></div>
+      <div class="metric-track"><span id="metricBar"></span></div>
+      <p class="metric-note">Indikator ilustratif</p>
+      <div class="legend"><span><i class="legend-gold"></i> loop dapat menyusut</span><span><i class="legend-red"></i> loop tersangkut</span></div>
+    </aside>
+
+    <section class="control-dock glass" id="controlDock" aria-label="Kontrol demonstrasi">
+      <div class="mode-switch" role="group" aria-label="Mode interaksi">
+        <button class="mode-button active" id="rotateMode" aria-pressed="true"><span class="mode-glyph rotate-glyph">↻</span>Putar objek</button>
+        <button class="mode-button" id="loopMode" aria-pressed="false"><span class="mode-glyph">⌁</span>Geser loop</button>
+      </div>
+      <div class="slider-area">
+        <div class="slider-heading"><label id="sliderLabel" for="mainSlider">SUSUTKAN LOOP</label><output id="sliderOutput" for="mainSlider">0%</output></div>
+        <input id="mainSlider" type="range" min="0" max="100" value="0" aria-label="Susutkan loop">
+        <div class="slider-ends"><span id="sliderMin">UTUH</span><span id="sliderMax">TITIK</span></div>
+      </div>
+      <div class="dock-actions">
+        <button class="primary-button" id="playButton"><span class="play-icon">▶</span><span id="playLabel">Putar animasi</span></button>
+        <button class="utility-button" id="repeatButton" title="Ulangi (R)"><span>↺</span><b>Ulangi</b></button>
+        <button class="utility-button next-button" id="nextButton" title="Preset berikutnya (N)"><span>→</span><b>Berikutnya</b></button>
+        <button class="panic-button" id="panicButton" title="Panic reset (0)">RESET</button>
+      </div>
+    </section>
+
+    <div class="presenter-bar" id="presenterBar">
+      <div><span class="presenter-index" id="presenterIndex">01 / 05</span><b id="presenterName">Loop di Bola</b></div>
+      <p id="presenterMessage">Di bola, loop bisa menyusut menjadi titik.</p>
+      <div class="presenter-controls"><button id="presenterPlay" aria-label="Putar atau jeda">Ⅱ</button><button id="presenterPrev" aria-label="Ulangi preset">↺</button><button id="presenterNext" aria-label="Preset berikutnya">→</button></div>
+    </div>
+
+    <div class="timer-chip" id="timerChip" aria-live="polite"><span class="timer-icon">◷</span><span id="timerValue">01:15</span></div>
+    <div class="bottom-hint" id="bottomHint"><span>1—5 pilih · N berikutnya · Spasi putar/jeda · P presenter</span><button id="presenterButton">MODE PRESENTER <kbd>P</kbd></button></div>
+
+    <div class="mobile-sheet-toggle" id="mobileSheetToggle"><span></span><b>Kontrol demo</b><span>⌃</span></div>
+    <div class="error-screen" id="errorScreen" hidden>
+      <div class="error-symbol">◇</div><h2>Visual 3D tidak dapat dimulai</h2>
+      <p>Browser ini tidak menyediakan WebGL. Buka penjelasan singkat untuk mengikuti alur idenya.</p>
+      <button class="primary-button" id="errorScienceButton">Buka penjelasan sains</button>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <section class="science-modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+        <p class="kicker">CATATAN MATEMATIKA · 01</p>
+        <h2 id="modalTitle">Kenapa ini terpecahkan?</h2>
+        <p class="modal-lead">Poincaré bertanya: jika setiap loop di dalam ruang 3D tertutup bisa ditarik menjadi titik, apakah ruang itu pasti setara dengan S3?</p>
+        <div class="definition-grid">
+          <article><span>01</span><h3>Manifold</h3><p>Ruang yang dari dekat tampak seperti ruang biasa berdimensi tertentu. Ini menjelaskan bentuk lokalnya, bukan seluruh topologinya.</p></article>
+          <article><span>02</span><h3>Simply connected</h3><p>Setiap loop dapat dideformasi ke satu titik tanpa keluar dari ruang. Lubang dapat membuat loop tertentu tersangkut.</p></article>
+          <article><span>03</span><h3>Homeomorfik</h3><p>Dua ruang bisa diubah bentuk tanpa memotong atau menempel. Secara matematis, pemetaannya kontinu dan punya pemetaan balik kontinu.</p></article>
+        </div>
+        <div class="modal-story"><div class="story-mark">∿</div><p><b>Jembatan menuju solusi.</b> Hamilton memperkenalkan Ricci flow pada 1982, aliran geometri yang meratakan kelengkungan. Singularitas menghalangi penerapan langsung. Perelman, melalui tiga preprint pada 2002–2003, memahami singularitas dan Ricci flow dengan surgery; hasilnya membuktikan geometrisasi Thurston, yang memuat Poincaré sebagai kasus khusus.</p></div>
+        <div class="modal-foot"><span>Clay mengumumkan Perelman sebagai penerima hadiah pada 2010; ia menolaknya.</span><span>Clay Mathematics Institute · 10 Maret 2010</span></div>
+        <p class="citation">Patokan: Clay Mathematics Proceedings Vol. 19, <i>The Poincaré Conjecture</i> (AMS/CMI, 2014). Preface; Press Release 10 Maret 2010.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
